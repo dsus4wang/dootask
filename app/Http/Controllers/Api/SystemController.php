@@ -567,7 +567,7 @@ class SystemController extends AbstractController
      *
      * @apiParam {String} type
      * - get: 获取（默认）
-     * - save: 保存设置（参数：['ldap_open', 'ldap_host', 'ldap_port', 'ldap_password', 'ldap_user_dn', 'ldap_base_dn', 'ldap_sync_local']）
+     * - save: 保存设置（参数：['ldap_open', 'ldap_host', 'ldap_port', 'ldap_password', 'ldap_user_dn', 'ldap_base_dn', 'ldap_sync_local', 'external_open', 'external_url', 'external_user_field', 'external_pass_field', 'external_ok_value', 'external_ok_field', 'external_timeout']）
      * - testldap: 测试ldap连接
      * @apiSuccess {Number} ret     返回状态码（1正确、0错误）
      * @apiSuccess {String} msg     返回信息（错误描述）
@@ -610,7 +610,14 @@ class SystemController extends AbstractController
                     'ldap_password',
                     'ldap_user_dn',
                     'ldap_base_dn',
-                    'ldap_sync_local'
+                    'ldap_sync_local',
+                    'external_open',
+                    'external_url',
+                    'external_user_field',
+                    'external_pass_field',
+                    'external_ok_value',
+                    'external_ok_field',
+                    'external_timeout'
                 ])) {
                     unset($all[$key]);
                 }
@@ -624,6 +631,11 @@ class SystemController extends AbstractController
         $setting['ldap_open'] = $setting['ldap_open'] ?: 'close';
         $setting['ldap_port'] = intval($setting['ldap_port']) ?: 389;
         $setting['ldap_sync_local'] = $setting['ldap_sync_local'] ?: 'close';
+        $setting['external_open'] = $setting['external_open'] ?: 'close';
+        $setting['external_user_field'] = $setting['external_user_field'] ?: 'username';
+        $setting['external_pass_field'] = $setting['external_pass_field'] ?: 'password';
+        $setting['external_ok_value'] = $setting['external_ok_value'] ?: 'ok';
+        $setting['external_timeout'] = intval($setting['external_timeout']) ?: 10;
         //
         return Base::retSuccess($type == 'save' ? '保存成功' : 'success', $setting ?: json_decode('{}'));
     }
