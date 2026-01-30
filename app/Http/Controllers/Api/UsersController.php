@@ -11,6 +11,7 @@ use App\Module\Doo;
 use App\Models\File;
 use App\Models\User;
 use App\Module\Base;
+use App\Module\ExternalAuth;
 use App\Module\Timer;
 use App\Ldap\LdapUser;
 use App\Models\Meeting;
@@ -123,7 +124,9 @@ class UsersController extends AbstractController
             //
             $user = User::whereEmail($email)->first();
             $usePassword = true;
-            if (LdapUser::isOpen()) {
+            $externalAuthed = false;
+            [$user, $externalAuthed] = ExternalAuth::userLogin($email, $password, $user);
+            if (!$externalAuthed && LdapUser::isOpen()) {
                 if (empty($user) || $user->isLdap()) {
                     $user = LdapUser::userLogin($email, $password, $user);
                     if ($user) {
@@ -132,6 +135,9 @@ class UsersController extends AbstractController
                     }
                     $usePassword = false;
                 }
+            }
+            if ($externalAuthed) {
+                $usePassword = false;
             }
             if (empty($user)) {
                 return $retError('帐号或密码错误');
